@@ -11,7 +11,8 @@ export default function App() {
   const [error, setError] = useState(false);
   const [selected, setSelected] = useState(null);
 
- 
+
+  useEffect(() => {
     let cancelled = false;
 
     async function load() {
@@ -33,7 +34,8 @@ export default function App() {
     };
   }, []);
 
-  
+
+  async function addItem(payload) {
     const res = await fetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
