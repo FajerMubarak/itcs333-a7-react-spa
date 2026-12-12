@@ -1,13 +1,68 @@
-// ITCS333 A7 starter — root component.
-// Build your app here (or split into components in src/components/).
-// The API base is /api/items (mocked in tests and in dev via src/mocks).
+import { useEffect, useState } from 'react';
+import ItemList from './components/ItemList.jsx';
+import ItemDetail from './components/ItemDetail.jsx';
+import AddItemForm from './components/AddItemForm.jsx';
+
+const API = '/api/items';
 
 export default function App() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true); // loading shown on first render
+  const [error, setError] = useState(false);
+  const [selected, setSelected] = useState(null);
+
+ 
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error('Request failed: ' + res.status);
+        const data = await res.json();
+        if (!cancelled) setItems(Array.isArray(data) ? data : data.data ?? []);
+      } catch (err) {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Request failed: ' + res.status);
+    const created = await res.json();
+    setItems((prev) => [...prev, created]);
+  }
+
   return (
     <div>
       <h1>Items</h1>
-      {/* TODO: list view, detail view, add-form, loading & error states */}
-      <p>TODO: implement the Items app (see README).</p>
+
+      {loading && <p role="status">Loading...</p>}
+
+      {error && <p role="alert">Error: failed to load items.</p>}
+
+      {!loading && !error && (
+        <>
+          <ItemList
+            items={items}
+            selectedId={selected?.id}
+            onSelect={setSelected}
+          />
+          <ItemDetail item={selected} onClose={() => setSelected(null)} />
+          <AddItemForm onAdd={addItem} />
+        </>
+      )}
     </div>
   );
 }
